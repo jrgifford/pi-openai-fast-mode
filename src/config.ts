@@ -10,68 +10,61 @@ import {
   type ResolvedConfigPath,
 } from "./types";
 
+const FAST_MODELS_BY_PROVIDER = {
+  // https://developers.openai.com/api/docs/pricing?latest-pricing=fast
+  openai: [
+    "gpt-4.1",
+    "gpt-4.1-mini",
+    "gpt-4o",
+    "gpt-4o-mini",
+    "gpt-5",
+    "gpt-5-mini",
+    "gpt-5.1",
+    "gpt-5.2",
+    "gpt-5.3-codex",
+    "gpt-5.4",
+    "gpt-5.4-mini",
+    "gpt-5.5",
+    "gpt-5.6",
+    "gpt-5.6-sol",
+    "gpt-5.6-terra",
+    "gpt-5.6-luna",
+    "gpt-6-astra",
+    "gpt-6-sol",
+    "gpt-6-luna",
+    "gpt-6.1-sol",
+    "gpt-6.1-terra",
+    "gpt-6.2-astra",
+    "gpt-6.2-sol",
+    "gpt-6.1-sol-healthcare",
+    "gpt-6.2-astra-healthcare",
+    "gpt-6.2-sol-healthcare",
+    "gpt-6-astra-healthcare",
+    "o3",
+  ],
+  // https://developers.openai.com/codex/speed
+  "openai-codex": [
+    "gpt-5.6",
+    "gpt-5.6-sol",
+    "gpt-6-astra",
+    "gpt-6-sol",
+    "gpt-6-luna",
+    "gpt-6.1-sol",
+    "gpt-6.1-terra",
+    "gpt-6.2-astra",
+    "gpt-6.2-sol",
+  ],
+} satisfies Record<(typeof SUPPORTED_PROVIDERS)[number], string[]>;
+
 export const DEFAULT_CONFIG: FastModeConfig = {
   enabled: false,
-  targets: [
-    { provider: "openai", model: "gpt-5.4", serviceTier: DEFAULT_SERVICE_TIER },
-    { provider: "openai", model: "gpt-5.5", serviceTier: DEFAULT_SERVICE_TIER },
-    { provider: "openai", model: "gpt-5.6", serviceTier: DEFAULT_SERVICE_TIER },
-    {
-      provider: "openai",
-      model: "gpt-5.6-sol",
+  targets: SUPPORTED_PROVIDERS.flatMap((provider) =>
+    FAST_MODELS_BY_PROVIDER[provider].map((model) => ({
+      provider,
+      model,
       serviceTier: DEFAULT_SERVICE_TIER,
-    },
-    {
-      provider: "openai",
-      model: "gpt-5.6-terra",
-      serviceTier: DEFAULT_SERVICE_TIER,
-    },
-    {
-      provider: "openai",
-      model: "gpt-5.6-luna",
-      serviceTier: DEFAULT_SERVICE_TIER,
-    },
-    {
-      provider: "openai",
-      model: "gpt-6-astra",
-      serviceTier: DEFAULT_SERVICE_TIER,
-    },
-    {
-      provider: "openai-codex",
-      model: "gpt-5.4",
-      serviceTier: DEFAULT_SERVICE_TIER,
-    },
-    {
-      provider: "openai-codex",
-      model: "gpt-5.5",
-      serviceTier: DEFAULT_SERVICE_TIER,
-    },
-    {
-      provider: "openai-codex",
-      model: "gpt-5.6",
-      serviceTier: DEFAULT_SERVICE_TIER,
-    },
-    {
-      provider: "openai-codex",
-      model: "gpt-5.6-sol",
-      serviceTier: DEFAULT_SERVICE_TIER,
-    },
-    {
-      provider: "openai-codex",
-      model: "gpt-5.6-terra",
-      serviceTier: DEFAULT_SERVICE_TIER,
-    },
-    {
-      provider: "openai-codex",
-      model: "gpt-5.6-luna",
-      serviceTier: DEFAULT_SERVICE_TIER,
-    },
-    {
-      provider: "openai-codex",
-      model: "gpt-6-astra",
-      serviceTier: DEFAULT_SERVICE_TIER,
-    },
-  ],
+    })),
+  ),
 };
 
 const SUPPORTED_PROVIDER_SET = new Set<string>(SUPPORTED_PROVIDERS);

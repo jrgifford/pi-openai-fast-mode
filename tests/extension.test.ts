@@ -354,7 +354,7 @@ describe("piFastModeExtension runtime behavior", () => {
     const { pi, handlers } = createFakePi(true);
     createPiFastModeExtension({ extensionDir, agentDir })(pi as any);
 
-    const ctx = makeCtx(cwd, { provider: "openai-codex", id: "gpt-5.5" });
+    const ctx = makeCtx(cwd, { provider: "openai-codex", id: "gpt-6.2-sol" });
     await runHandler(
       handlers,
       "session_start",
@@ -370,6 +370,15 @@ describe("piFastModeExtension runtime behavior", () => {
     await expect(
       readFile(getUserConfigPath(agentDir), "utf8"),
     ).rejects.toThrow();
+    expectFastIndicatorShown(ctx);
+    expect(
+      await runHandler(
+        handlers,
+        "before_provider_request",
+        { type: "before_provider_request", payload: { model: "gpt-6.2-sol" } },
+        ctx,
+      ),
+    ).toEqual({ model: "gpt-6.2-sol", service_tier: "priority" });
   });
 
   it("model_select updates whether the status is visible", async () => {

@@ -1,6 +1,6 @@
 # pi-openai-fast-mode
 
-Pi package that adds a Fast Mode toggle for GPT-6-Astra, GPT-5.6, GPT-5.5, and GPT-5.4.
+Pi package that adds a Fast Mode toggle for supported OpenAI API and Codex models.
 
 <img style="width: 100%; height: auto;" alt="fast mode" src="https://raw.githubusercontent.com/johncmunson/pi-openai-fast-mode/refs/heads/main/preview-img.png" />
 
@@ -45,59 +45,15 @@ pi --fast
 
 ## Default configuration
 
-Fast Mode starts disabled and only applies to exact configured provider/model pairs:
+Fast Mode starts disabled and only applies to exact provider/model pairs. The
+`openai` allowlist follows the [API Fast pricing tables](https://developers.openai.com/api/docs/pricing?latest-pricing=fast);
+the `openai-codex` allowlist follows the [Codex Speed guide](https://developers.openai.com/codex/speed).
 
-```json
-{
-  "enabled": false,
-  "targets": [
-    { "provider": "openai", "model": "gpt-5.4", "serviceTier": "priority" },
-    { "provider": "openai", "model": "gpt-5.5", "serviceTier": "priority" },
-    { "provider": "openai", "model": "gpt-5.6", "serviceTier": "priority" },
-    { "provider": "openai", "model": "gpt-5.6-sol", "serviceTier": "priority" },
-    { "provider": "openai", "model": "gpt-5.6-terra", "serviceTier": "priority" },
-    { "provider": "openai", "model": "gpt-5.6-luna", "serviceTier": "priority" },
-    { "provider": "openai", "model": "gpt-6-astra", "serviceTier": "priority" },
-    {
-      "provider": "openai-codex",
-      "model": "gpt-5.4",
-      "serviceTier": "priority"
-    },
-    {
-      "provider": "openai-codex",
-      "model": "gpt-5.5",
-      "serviceTier": "priority"
-    },
-    {
-      "provider": "openai-codex",
-      "model": "gpt-5.6",
-      "serviceTier": "priority"
-    },
-    {
-      "provider": "openai-codex",
-      "model": "gpt-5.6-sol",
-      "serviceTier": "priority"
-    },
-    {
-      "provider": "openai-codex",
-      "model": "gpt-5.6-terra",
-      "serviceTier": "priority"
-    },
-    {
-      "provider": "openai-codex",
-      "model": "gpt-5.6-luna",
-      "serviceTier": "priority"
-    },
-    {
-      "provider": "openai-codex",
-      "model": "gpt-6-astra",
-      "serviceTier": "priority"
-    }
-  ]
-}
-```
+The extension sends `service_tier: "priority"`, which the [API Fast mode guide](https://developers.openai.com/api/docs/guides/fast-mode)
+documents as equivalent to `"fast"`. It never requests the separate Ultrafast tier.
 
-On startup, saved targets are refreshed to the current defaults, including `serviceTier: "priority"`, while preserving the enabled state.
+On startup, the extension refreshes saved targets from the package defaults
+without changing the saved on/off setting.
 
 User-scoped state is stored under `~/.pi/agent/extensions/pi-openai-fast-mode/config.json`.
 Project-scoped state is stored under `./.pi/pi-openai-fast-mode/config.json`.

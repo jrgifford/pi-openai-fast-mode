@@ -32,51 +32,34 @@ afterEach(async () => {
 });
 
 describe("DEFAULT_CONFIG", () => {
-  it("starts disabled with exact OpenAI and OpenAI-Codex GPT-5.4/GPT-5.5/GPT-5.6/GPT-6-Astra targets", () => {
-    expect(DEFAULT_CONFIG).toEqual({
-      enabled: false,
-      targets: [
-        { provider: "openai", model: "gpt-5.4", serviceTier: "priority" },
-        { provider: "openai", model: "gpt-5.5", serviceTier: "priority" },
-        { provider: "openai", model: "gpt-5.6", serviceTier: "priority" },
-        { provider: "openai", model: "gpt-5.6-sol", serviceTier: "priority" },
-        { provider: "openai", model: "gpt-5.6-terra", serviceTier: "priority" },
-        { provider: "openai", model: "gpt-5.6-luna", serviceTier: "priority" },
-        { provider: "openai", model: "gpt-6-astra", serviceTier: "priority" },
-        { provider: "openai-codex", model: "gpt-5.4", serviceTier: "priority" },
-        { provider: "openai-codex", model: "gpt-5.5", serviceTier: "priority" },
-        { provider: "openai-codex", model: "gpt-5.6", serviceTier: "priority" },
-        {
-          provider: "openai-codex",
-          model: "gpt-5.6-sol",
-          serviceTier: "priority",
-        },
-        {
-          provider: "openai-codex",
-          model: "gpt-5.6-terra",
-          serviceTier: "priority",
-        },
-        {
-          provider: "openai-codex",
-          model: "gpt-5.6-luna",
-          serviceTier: "priority",
-        },
-        {
-          provider: "openai-codex",
-          model: "gpt-6-astra",
-          serviceTier: "priority",
-        },
-      ],
-    });
+  it("starts disabled and scopes documented targets to their providers", () => {
+    expect(DEFAULT_CONFIG.enabled).toBe(false);
+    expect(DEFAULT_CONFIG.targets).toEqual(expect.arrayContaining([
+      { provider: "openai", model: "gpt-4o-mini", serviceTier: "priority" },
+      { provider: "openai", model: "gpt-5.3-codex", serviceTier: "priority" },
+      { provider: "openai", model: "gpt-6.2-astra-healthcare", serviceTier: "priority" },
+      { provider: "openai", model: "gpt-6.2-sol", serviceTier: "priority" },
+      { provider: "openai-codex", model: "gpt-6.2-sol", serviceTier: "priority" },
+    ]));
+    expect(DEFAULT_CONFIG.targets).not.toEqual(expect.arrayContaining([
+      expect.objectContaining({ provider: "openai-codex", model: "gpt-4o-mini" }),
+    ]));
+    expect(DEFAULT_CONFIG.targets).not.toEqual(expect.arrayContaining([
+      expect.objectContaining({ model: "gpt-5.4-nano" }),
+    ]));
+    expect(DEFAULT_CONFIG.targets).not.toEqual(expect.arrayContaining([
+      expect.objectContaining({ serviceTier: "ultrafast" }),
+    ]));
   });
 
   it("cloneConfig returns independent copies", () => {
+    const originalModel = DEFAULT_CONFIG.targets[0]!.model;
     const copy = cloneConfig();
     copy.enabled = true;
     copy.targets[0]!.model = "changed";
 
     expect(DEFAULT_CONFIG.enabled).toBe(false);
-    expect(DEFAULT_CONFIG.targets[0]!.model).toBe("gpt-5.4");
+    expect(DEFAULT_CONFIG.targets[0]!.model).toBe(originalModel);
   });
 });
 
